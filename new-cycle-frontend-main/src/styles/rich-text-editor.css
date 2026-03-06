@@ -1,0 +1,257 @@
+/* ============================================
+   Rich Text Editor Styles (Admin)
+   Estilos para o editor Tiptap no painel admin
+   ============================================ */
+
+/* Editor Container */
+.ProseMirror {
+  min-height: 150px;
+  outline: none;
+  font-family: var(--font-montserrat), sans-serif;
+  font-size: 1rem;
+  line-height: 1.75;
+  color: oklch(var(--foreground));
+}
+
+/* Placeholder Text */
+.ProseMirror p.is-editor-empty:first-child::before {
+  color: oklch(var(--muted-foreground));
+  content: attr(data-placeholder);
+  float: left;
+  height: 0;
+  pointer-events: none;
+}
+
+/* ============================================
+   Typography Hierarchy
+   ============================================ */
+
+/* Headings - Raleway font */
+.ProseMirror h1,
+.ProseMirror h2,
+.ProseMirror h3,
+.ProseMirror h4,
+.ProseMirror h5,
+.ProseMirror h6 {
+  font-family: var(--font-raleway), sans-serif;
+  font-weight: 700;
+  line-height: 1.2;
+  color: oklch(var(--foreground));
+  scroll-margin-top: 5rem;
+}
+
+.ProseMirror h1 {
+  font-size: 2.25rem; /* 36px */
+  margin-top: 2rem;
+  margin-bottom: 1rem;
+}
+
+.ProseMirror h2 {
+  font-size: 1.875rem; /* 30px */
+  margin-top: 1.75rem;
+  margin-bottom: 0.875rem;
+}
+
+.ProseMirror h3 {
+  font-size: 1.5rem; /* 24px */
+  font-weight: 600;
+  margin-top: 1.5rem;
+  margin-bottom: 0.75rem;
+}
+
+.ProseMirror h4 {
+  font-size: 1.25rem; /* 20px */
+  font-weight: 600;
+  margin-top: 1.25rem;
+  margin-bottom: 0.625rem;
+}
+
+.ProseMirror h5 {
+  font-size: 1.125rem; /* 18px */
+  font-weight: 600;
+  margin-top: 1rem;
+  margin-bottom: 0.5rem;
+}
+
+.ProseMirror h6 {
+  font-size: 1rem; /* 16px */
+  font-weight: 600;
+  margin-top: 1rem;
+  margin-bottom: 0.5rem;
+}
+
+/* Paragraphs */
+.ProseMirror p {
+  margin-top: 0;
+  margin-bottom: 1rem;
+  line-height: 1.75;
+}
+
+.ProseMirror p:last-child {
+  margin-bottom: 0;
+}
+
+/* ============================================
+   Lists
+   ============================================ */
+
+.ProseMirror ul,
+.ProseMirror ol {
+  padding-left: 1.5rem;
+  margin: 1rem 0;
+}
+
+.ProseMirror ul {
+  list-style-type: disc;
+}
+
+.ProseMirror ol {
+  list-style-type: decimal;
+}
+
+.ProseMirror li {
+  margin: 0.375rem 0;
+  line-height: 1.75;
+}
+
+.ProseMirror li > p {
+  margin: 0;
+}
+
+.ProseMirror li > ul,
+.ProseMirror li > ol {
+  margin: 0.5rem 0;
+}
+
+/* ============================================
+   Text Formatting
+   ============================================ */
+
+.ProseMirror strong {
+  font-weight: 700;
+  color: oklch(var(--foreground));
+}
+
+.ProseMirror em {
+  font-style: italic;
+}
+
+.ProseMirror u {
+  text-decoration: underline;
+  text-decoration-thickness: 1px;
+  text-underline-offset: 2px;
+}
+
+.ProseMirror s {
+  text-decoration: line-through;
+  text-decoration-thickness: 1px;
+  opacity: 0.7;
+}
+
+/* ============================================
+   Links
+   ============================================ */
+
+.ProseMirror a {
+  color: oklch(var(--primary-ryu));
+  text-decoration: underline;
+  text-decoration-thickness: 1px;
+  text-underline-offset: 2px;
+  cursor: pointer;
+  transition: opacity 0.2s ease-in-out;
+}
+
+.ProseMirror a:hover {
+  opacity: 0.8;
+}
+
+.ProseMirror a:focus {
+  outline: 2px solid oklch(var(--ring));
+  outline-offset: 2px;
+  border-radius: 2px;
+}
+
+/* ============================================
+   Images
+   ============================================ */
+
+.ProseMirror img {
+  max-width: 100%;
+  height: auto;
+  border-radius: var(--radius);
+  margin: 1.5rem 0;
+  display: block;
+}
+
+/* ============================================
+   Code
+   ============================================ */
+
+.ProseMirror code {
+  background-color: oklch(var(--muted));
+  color: oklch(var(--foreground));
+  padding: 0.2rem 0.4rem;
+  border-radius: calc(var(--radius) - 4px);
+  font-family: ui-monospace, SFMono-Regular, 'SF Mono', Consolas, 'Liberation Mono', Menlo, monospace;
+  font-size: 0.875em;
+  font-weight: 500;
+}
+
+.ProseMirror pre {
+  background-color: oklch(var(--muted));
+  padding: 1rem;
+  border-radius: var(--radius);
+  overflow-x: auto;
+  margin: 1.5rem 0;
+  border: 1px solid oklch(var(--border));
+}
+
+.ProseMirror pre code {
+  background-color: transparent;
+  padding: 0;
+  border-radius: 0;
+  font-size: 0.875rem;
+  line-height: 1.7;
+}
+
+/* ============================================
+   Blockquote
+   ============================================ */
+
+.ProseMirror blockquote {
+  border-left: 3px solid oklch(var(--primary-ryu));
+  padding-left: 1.25rem;
+  margin: 1.5rem 0;
+  font-style: italic;
+  color: oklch(var(--muted-foreground));
+}
+
+.ProseMirror blockquote > * {
+  margin: 0.5rem 0;
+}
+
+.ProseMirror blockquote > *:first-child {
+  margin-top: 0;
+}
+
+.ProseMirror blockquote > *:last-child {
+  margin-bottom: 0;
+}
+
+/* ============================================
+   Horizontal Rule
+   ============================================ */
+
+.ProseMirror hr {
+  border: none;
+  border-top: 1px solid oklch(var(--border));
+  margin: 2rem 0;
+}
+
+/* ============================================
+   Focus State
+   ============================================ */
+
+.ProseMirror:focus {
+  outline: none;
+}

@@ -1,0 +1,264 @@
+// This is your Prisma schema file,
+// learn more about it in the docs: https://pris.ly/d/prisma-schema
+
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "postgresql"
+  url      = env("DATABASE_URL")
+}
+
+enum CotationStatus {
+  PENDING
+  SENT
+  RESPONDED
+  WON
+  LOST
+  SPAM
+}
+
+enum Status {
+  DRAFT
+  PUBLISHED
+}
+
+enum MediaStatus {
+  PENDING
+  UPLOADED
+  ERROR
+}
+
+enum MediaType {
+  IMAGE
+  VIDEO
+  AUDIO
+  DOCUMENT
+  OTHER
+}
+
+model User {
+  id           String   @id @default(uuid())
+  name         String
+  email        String   @unique
+  passwordHash String
+  createdAt    DateTime @default(now())
+  updatedAt    DateTime @updatedAt
+  auditLogs    AuditLog[]
+
+  @@map("users")
+}
+
+model Media {
+  id          String      @id @default(uuid())
+  bucket      String
+  key         String
+  url         String
+  status      MediaStatus @default(PENDING)
+  etag        String?
+  isPublic    Boolean     @default(false)
+  mimeType    String
+  filename    String
+  size        String?
+  width       Int?
+  height      Int?
+  type        MediaType   @default(OTHER)
+  title       String?
+  description String?
+  altText     String?
+  createdAt   DateTime    @default(now())
+  updatedAt   DateTime    @updatedAt
+
+  featuredInPosts    Post[]
+  featuredInProducts Product[]
+  galleryProducts    Product[] @relation("ProductGallery")
+  videoProducts      Product[] @relation("ProductVideo")
+  banners            Banner[]
+  partnerLogos       PartnerLogo[]
+  galleryItems       GalleryItem[]
+
+  @@unique([bucket, key])
+  @@index([mimeType])
+  @@index([type])
+  @@index([status])
+  @@index([isPublic])
+  @@index([createdAt])
+  @@map("medias")
+}
+
+model Product {
+  id               String                 @id @default(uuid())
+  name             String
+  slug             String                 @unique
+  status           Status                 @default(DRAFT)
+  isFeatured       Boolean                @default(false)
+  description      String                 @db.Text
+  shortDescription String                 @db.Text
+  specifications   ProductSpecification[]
+  quoteItems       QuoteItem[]
+  metaDescription  String?
+  metaTitle        String?
+  videoId          String?
+  categoryId       String?
+  featuredImageId  String?
+  createdAt        DateTime               @default(now())
+  updatedAt        DateTime               @updatedAt
+
+  category      ProductCategory? @relation(fields: [categoryId], references: [id], onDelete: SetNull)
+  video         Media?           @relation("ProductVideo", fields: [videoId], references: [id], onDelete: SetNull)
+  gallery       Media[]          @relation("ProductGallery")
+  featuredImage Media?           @relation(fields: [featuredImageId], references: [id], onDelete: SetNull)
+
+  @@index([categoryId])
+  @@index([status, isFeatured])
+  @@map("products")
+}
+
+model ProductSpecification {
+  id        String   @id @default(uuid())
+  key       String
+  value     String
+  productId String
+  order     Int      @default(0)
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+
+  product Product @relation(fields: [productId], references: [id], onDelete: Cascade)
+
+  @@index([productId])
+  @@map("product_specifications")
+}
+
+model ProductCategory {
+  id        String    @id @default(uuid())
+  name      String
+  slug      String    @unique
+  products  Product[]
+  createdAt DateTime  @default(now())
+  updatedAt DateTime  @updatedAt
+
+  @@index([slug])
+  @@map("product_categories")
+}
+
+model Contact {
+  id        String   @id @default(uuid())
+  name      String
+  phone     String
+  email     String?
+  address   String?
+  quotes    Quote[]
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+
+  @@index([phone])
+  @@map("contacts")
+}
+
+model Quote {
+  id        String         @id @default(uuid())
+  contactId String
+  status    CotationStatus @default(PENDING)
+  notes     String?
+  items     QuoteItem[]
+  createdAt DateTime       @default(now())
+  updatedAt DateTime       @updatedAt
+
+  contact Contact @relation(fields: [contactId], references: [id], onDelete: Restrict)
+
+  @@index([status])
+  @@index([createdAt])
+  @@map("quotes")
+}
+
+model QuoteItem {
+  id        String   @id @default(uuid())
+  quoteId   String
+  productId String
+  quantity  Int
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+
+  quote   Quote   @relation(fields: [quoteId], references: [id], onDelete: Cascade)
+  product Product @relation(fields: [productId], references: [id], onDelete: Restrict)
+
+  @@unique([quoteId, productId])
+  @@index([quoteId])
+  @@map("quote_items")
+}
+
+model Post {
+  id              String    @id @default(uuid())
+  title           String
+  content         String    @db.Text
+  slug            String    @unique
+  status          Status    @default(DRAFT)
+  mediaId         String?
+  metaTitle       String?
+  metaDescription String?
+  publishedAt     DateTime?
+  createdAt       DateTime  @default(now())
+  updatedAt       DateTime  @updatedAt
+
+  featuredImage Media? @relation(fields: [mediaId], references: [id], onDelete: SetNull)
+
+  @@index([status, publishedAt])
+  @@map("posts")
+}
+
+model Banner {
+  id        String   @id @default(uuid())
+  mediaId   String
+  link      String?
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+
+  media Media @relation(fields: [mediaId], references: [id], onDelete: Cascade)
+
+  @@index([createdAt])
+  @@map("banners")
+}
+
+model PartnerLogo {
+  id        String   @id @default(uuid())
+  name      String
+  mediaId   String
+  link      String?
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+
+  media Media @relation(fields: [mediaId], references: [id], onDelete: Cascade)
+
+  @@index([createdAt])
+  @@map("partner_logos")
+}
+
+model GalleryItem {
+  id        String   @id @default(uuid())
+  name      String
+  mediaId   String
+  link      String?
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+
+  media Media @relation(fields: [mediaId], references: [id], onDelete: Cascade)
+
+  @@index([createdAt])
+  @@map("gallery_items")
+}
+
+model AuditLog {
+  id           String   @id @default(uuid())
+  userId       String
+  resourceType String
+  resourceId   String
+  action       String
+  createdAt    DateTime @default(now())
+
+  user User @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@index([resourceType])
+  @@index([createdAt])
+  @@map("audit_logs")
+}
